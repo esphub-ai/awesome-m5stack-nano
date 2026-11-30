@@ -9,5 +9,11 @@
   "tags": [
     "example"
   ],
-  "author_id": "espressif"
+  "author_id": "espressif",
+  "images": [
+    {
+      "file": "images/cover.png",
+      "is_cover": true
+    }
+  ]
 }
