@@ -1,7 +1,7 @@
 {
   "id": "707ddfb9-20fb-4901-8371-ed9c2b3f8ee2",
   "name": "NanoC6 RGB Blink",
-  "description": "Enable RGB LED power on GPIO19 and blink the onboard addressable WS2812 LED on GPIO20 at low brightness.",
+  "description": "EspHub adaptation for M5Stack NanoC6 based on espressif/esp-idf blink example (commit f5c3654a). Enable RGB LED power on GPIO19 and blink the onboard addressable WS2812 LED on GPIO20 at low brightness.",
   "boards": [
     "m5stack/nanoc6"
   ],
