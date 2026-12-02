@@ -10,7 +10,6 @@ EspHub projects and firmware examples for M5Stack Nano series.
 
 | Slug | Name | Boards |
 | --- | --- | --- |
-| `rgb-blink` | NanoC6 RGB Blink | `m5stack/nanoc6` |
 
 ## Return to EspHub Bootloader
 
