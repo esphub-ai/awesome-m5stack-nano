@@ -371,7 +371,7 @@
     <section class="meta">
       <div class="meta-item"><span class="k">Button Presses (GPIO9)</span><span class="v" id="presses">0</span></div>
       <div class="meta-item"><span class="k">LAN IP</span><span class="v" id="ip">—</span></div>
-      <div class="meta-item"><span class="k">Web Access</span><span class="v">LAN HTTP :80</span></div>
+      <div class="meta-item"><span class="k">Web Access</span><span class="v" id="web-access">LAN HTTP :80</span></div>
       <div class="meta-item"><span class="k">Remote Control</span><span class="v" id="hub-mode">EspHub MCP</span></div>
     </section>
 
@@ -489,6 +489,9 @@
     async function pollLoop() {
       await fetchStatus();
       setTimeout(pollLoop, 1500);
+    }
+    if (location.hostname.endsWith(".esphub.sh")) {
+      document.getElementById("web-access").textContent = "esphub.sh (remote)";
     }
     pollLoop();
   </script>

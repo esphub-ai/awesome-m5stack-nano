@@ -1,7 +1,7 @@
 {
   "id": "a84a0b3c-3e73-44b1-88b8-59d3db98b35f",
   "name": "NanoC6 LED Web",
-  "description": "Interactive Blue LED (GPIO7) and WS2812 RGB LED (GPIO20/GPIO19) controller for M5Stack NanoC6 (ESP32-C6). Press the onboard front button (GPIO9) to cycle 4 LED presets, control both LEDs from the built-in LAN Web UI on port 80, or control them remotely from anywhere via EspHub MCP messages (devices_send) and the led console command.",
+  "description": "Interactive Blue LED (GPIO7) and WS2812 RGB LED (GPIO20/GPIO19) controller for M5Stack NanoC6 (ESP32-C6). Press the onboard front button (GPIO9) to cycle 4 LED presets, control both LEDs from the built-in Web UI on the LAN (port 80) or from anywhere at https://<device-slug>.esphub.sh through the EspHub reverse tunnel (no PSRAM needed; sign in with the device owner's EspHub account), or via EspHub MCP messages (devices_send) and the led console command.",
   "boards": [
     "m5stack/nanoc6"
   ],
