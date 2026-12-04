@@ -10,6 +10,7 @@ EspHub projects and firmware examples for M5Stack Nano series.
 
 | Slug | Name | Boards |
 | --- | --- | --- |
+| `nanoc6-led-web` | NanoC6 LED Web | `m5stack/nanoc6` |
 
 ## Return to EspHub Bootloader
 
