@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>NanoC6 LED Web</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #151b23;
+      --panel: #10151c;
+      --border: #252e3a;
+      --text: #eef2f7;
+      --muted: #8b98ab;
+      --blue: #38bdf8;
+      --blue-glow: rgba(56, 189, 248, 0.55);
+      --accent: #38bdf8;
+      --accent-bg: rgba(56, 189, 248, 0.14);
+      --danger: #e05a5a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172130 0%, var(--bg) 62%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.ok {
+      color: #6ee7b7;
+      border-color: rgba(110, 231, 183, 0.35);
+      background: rgba(110, 231, 183, 0.08);
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .lamp-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 12px 14px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .led {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #1d2530;
+      border: 2px solid #2d3847;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+      transition: background 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .led.blue-lit {
+      background: radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--blue) 55%, #0284c7 100%);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 24px var(--blue-glow), 0 0 54px rgba(56, 189, 248, 0.22);
+    }
+    @keyframes blueBlink {
+      0%, 49% {
+        background: radial-gradient(circle at 35% 35%, #bae6fd 0%, var(--blue) 55%, #0284c7 100%);
+        border-color: #7dd3fc;
+        box-shadow: 0 0 24px var(--blue-glow), 0 0 54px rgba(56, 189, 248, 0.22);
+      }
+      50%, 100% {
+        background: #1d2530;
+        border-color: #2d3847;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65);
+      }
+    }
+    .led.blue-blink {
+      animation: blueBlink var(--blink-cycle, 1000ms) infinite;
+    }
+    @keyframes rgbRainbow {
+      0%   { background: #ff4d6d; border-color: #ff99ac; box-shadow: 0 0 28px rgba(255,77,109,0.65); }
+      25%  { background: #facc15; border-color: #fef08a; box-shadow: 0 0 28px rgba(250,204,21,0.65); }
+      50%  { background: #22c55e; border-color: #86efac; box-shadow: 0 0 28px rgba(34,197,94,0.65); }
+      75%  { background: #38bdf8; border-color: #bae6fd; box-shadow: 0 0 28px rgba(56,189,248,0.65); }
+      100% { background: #a855f7; border-color: #d8b4fe; box-shadow: 0 0 28px rgba(168,85,247,0.65); }
+    }
+    .led.rgb-rainbow {
+      animation: rgbRainbow 3.6s linear infinite;
+    }
+    @keyframes rgbBreathe {
+      0%, 100% { opacity: 0.35; transform: scale(0.95); }
+      50%      { opacity: 1; transform: scale(1.03); }
+    }
+    .led.rgb-breathe {
+      animation: rgbBreathe 2.4s ease-in-out infinite;
+    }
+    .lamp-title {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .lamp-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .section {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .modes-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .modes-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #1b222c;
+      color: var(--text);
+      padding: 8px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.12s, border-color 0.12s, transform 0.06s;
+    }
+    button:hover { background: #232c38; }
+    button:active { transform: translateY(1px); }
+    button.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .row-label {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .speeds {
+      display: flex;
+      gap: 6px;
+    }
+    .speeds button {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      padding: 0;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+    }
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+    input[type="color"] {
+      width: 32px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+    .toggle-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #0ea5e9 0%, #6366f1 100%);
+      border-color: transparent;
+      color: #ffffff;
+      padding: 11px 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .toggle-btn:hover { filter: brightness(1.08); }
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .meta-item .k {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .meta-item .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+    .foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .boot-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-color: rgba(224, 90, 90, 0.35);
+      color: #fca5a5;
+      background: rgba(224, 90, 90, 0.08);
+    }
+    .boot-btn:hover {
+      background: rgba(224, 90, 90, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="top">
+      <div>
+        <h1>NanoC6 LED Web</h1>
+        <p class="sub" id="board">M5Stack NanoC6 (ESP32-C6)</p>
+      </div>
+      <span class="pill" id="link-pill">Connecting…</span>
+    </header>
+
+    <section class="stage">
+      <div class="lamp-box">
+        <div class="led blue-blink" id="blue-led"></div>
+        <div class="lamp-title">Blue LED</div>
+        <div class="lamp-sub" id="blue-label">Blink · 500 ms</div>
+      </div>
+      <div class="lamp-box">
+        <div class="led rgb-rainbow" id="rgb-led"></div>
+        <div class="lamp-title">WS2812 RGB</div>
+        <div class="lamp-sub" id="rgb-label">Rainbow · 35%</div>
+      </div>
+    </section>
+
+    <button class="toggle-btn" onclick="cyclePreset()">Cycle Preset (Front Button)</button>
+
+    <section class="section">
+      <div class="section-head"><span>Blue LED · GPIO7</span><span id="blue-state-tag">BLINK</span></div>
+      <div class="modes-3">
+        <button id="b-blink" onclick="updateState({blue_mode:'blink'})">Blink</button>
+        <button id="b-solid" onclick="updateState({blue_mode:'solid'})">Solid</button>
+        <button id="b-off" onclick="updateState({blue_mode:'off'})">Off</button>
+      </div>
+      <div class="row">
+        <span class="row-label">Blink Interval</span>
+        <div class="speeds">
+          <button id="spd-200" onclick="updateState({blue_mode:'blink',period_ms:200})">200 ms</button>
+          <button id="spd-500" onclick="updateState({blue_mode:'blink',period_ms:500})">500 ms</button>
+          <button id="spd-1000" onclick="updateState({blue_mode:'blink',period_ms:1000})">1000 ms</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span>WS2812 RGB · GPIO20</span><span id="rgb-state-tag">RAINBOW</span></div>
+      <div class="modes-4">
+        <button id="r-rainbow" onclick="updateState({rgb_mode:'rainbow'})">Rainbow</button>
+        <button id="r-solid" onclick="updateState({rgb_mode:'solid'})">Solid</button>
+        <button id="r-breathe" onclick="updateState({rgb_mode:'breathe'})">Breathe</button>
+        <button id="r-off" onclick="updateState({rgb_mode:'off'})">Off</button>
+      </div>
+      <div class="swatches">
+        <span class="row-label">Color</span>
+        <button class="swatch" data-color="#00d1ff" style="background:#00d1ff" onclick="pickColor('#00d1ff')"></button>
+        <button class="swatch" data-color="#ff5a5f" style="background:#ff5a5f" onclick="pickColor('#ff5a5f')"></button>
+        <button class="swatch" data-color="#f59e0b" style="background:#f59e0b" onclick="pickColor('#f59e0b')"></button>
+        <button class="swatch" data-color="#22c55e" style="background:#22c55e" onclick="pickColor('#22c55e')"></button>
+        <button class="swatch" data-color="#a855f7" style="background:#a855f7" onclick="pickColor('#a855f7')"></button>
+        <button class="swatch" data-color="#ffffff" style="background:#ffffff" onclick="pickColor('#ffffff')"></button>
+        <input type="color" id="color-picker" value="#00d1ff" onchange="pickColor(this.value)">
+      </div>
+      <div class="row">
+        <span class="row-label">Brightness <strong id="bright-val">35%</strong></span>
+        <input type="range" id="brightness" min="5" max="100" step="5" value="35"
+               oninput="document.getElementById('bright-val').textContent=this.value+'%'"
+               onchange="updateState({brightness:Number(this.value)})">
+      </div>
+    </section>
+
+    <section class="meta">
+      <div class="meta-item"><span class="k">Button Presses (GPIO9)</span><span class="v" id="presses">0</span></div>
+      <div class="meta-item"><span class="k">LAN IP</span><span class="v" id="ip">—</span></div>
+      <div class="meta-item"><span class="k">Web Access</span><span class="v">LAN HTTP :80</span></div>
+      <div class="meta-item"><span class="k">Remote Control</span><span class="v" id="hub-mode">EspHub MCP</span></div>
+    </section>
+
+    <footer class="foot">
+      <span id="status-msg">Synced</span>
+      <button class="boot-btn" onclick="enterBootloader()">Return to Bootloader</button>
+    </footer>
+  </main>
+
+  <script>
+    let current = null;
+
+    function render(s) {
+      current = s;
+      const blueLed = document.getElementById("blue-led");
+      blueLed.classList.remove("blue-lit", "blue-blink");
+      blueLed.style.setProperty("--blink-cycle", (s.period_ms * 2) + "ms");
+      if (s.blue_mode === "blink") {
+        blueLed.classList.add("blue-blink");
+        document.getElementById("blue-label").textContent = "Blink · " + s.period_ms + " ms";
+      } else if (s.blue_mode === "solid") {
+        blueLed.classList.add("blue-lit");
+        document.getElementById("blue-label").textContent = "Solid On";
+      } else {
+        document.getElementById("blue-label").textContent = "Off";
+      }
+      document.getElementById("blue-state-tag").textContent = s.blue_mode.toUpperCase();
+
+      const rgbLed = document.getElementById("rgb-led");
+      rgbLed.classList.remove("rgb-rainbow", "rgb-breathe");
+      rgbLed.style.background = "";
+      rgbLed.style.borderColor = "";
+      rgbLed.style.boxShadow = "";
+      if (s.rgb_mode === "rainbow") {
+        rgbLed.classList.add("rgb-rainbow");
+        document.getElementById("rgb-label").textContent = "Rainbow · " + s.brightness + "%";
+      } else if (s.rgb_mode === "solid" || s.rgb_mode === "breathe") {
+        rgbLed.style.background = s.color;
+        rgbLed.style.borderColor = "#ffffff";
+        rgbLed.style.boxShadow = "0 0 26px " + s.color;
+        if (s.rgb_mode === "breathe") rgbLed.classList.add("rgb-breathe");
+        document.getElementById("rgb-label").textContent =
+          (s.rgb_mode === "breathe" ? "Breathe · " : "") + s.color.toUpperCase() + " · " + s.brightness + "%";
+      } else {
+        document.getElementById("rgb-label").textContent = "Off";
+      }
+      document.getElementById("rgb-state-tag").textContent = s.rgb_mode.toUpperCase();
+
+      ["blink", "solid", "off"].forEach((m) => {
+        document.getElementById("b-" + m).classList.toggle("active", s.blue_mode === m);
+      });
+      ["rainbow", "solid", "breathe", "off"].forEach((m) => {
+        document.getElementById("r-" + m).classList.toggle("active", s.rgb_mode === m);
+      });
+      [200, 500, 1000].forEach((ms) => {
+        document.getElementById("spd-" + ms).classList.toggle("active", s.period_ms === ms);
+      });
+
+      const lc = (s.color || "#00d1ff").toLowerCase();
+      document.getElementById("color-picker").value = lc;
+      document.querySelectorAll(".swatch").forEach((el) => {
+        el.classList.toggle("active", el.dataset.color === lc && s.rgb_mode !== "rainbow" && s.rgb_mode !== "off");
+      });
+
+      document.getElementById("brightness").value = s.brightness;
+      document.getElementById("bright-val").textContent = s.brightness + "%";
+      document.getElementById("board").textContent = s.board + " (" + s.soc.toUpperCase() + ")";
+      document.getElementById("presses").textContent = String(s.press_count);
+      document.getElementById("ip").textContent = s.ip || "—";
+      document.getElementById("hub-mode").textContent = s.hub_connected ? "EspHub MCP Online" : "LAN Only";
+
+      const pill = document.getElementById("link-pill");
+      pill.textContent = s.hub_connected ? "Hub Online" : "LAN Online";
+      pill.classList.add("ok");
+      document.getElementById("status-msg").textContent = "Uptime " + s.uptime_s + "s";
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        render(await res.json());
+      } catch (err) {
+        const pill = document.getElementById("link-pill");
+        pill.textContent = "Offline";
+        pill.classList.remove("ok");
+      }
+    }
+
+    async function updateState(patch) {
+      const res = await fetch("/api/state", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patch),
+      });
+      if (res.ok) render(await res.json());
+    }
+
+    function pickColor(hex) {
+      const nextMode = (current && current.rgb_mode === "breathe") ? "breathe" : "solid";
+      updateState({ rgb_mode: nextMode, color: hex });
+    }
+
+    async function cyclePreset() {
+      const res = await fetch("/api/toggle", { method: "POST" });
+      if (res.ok) render(await res.json());
+    }
+
+    async function enterBootloader() {
+      if (!confirm("Restart board into EspHub Bootloader for OTA?")) return;
+      document.getElementById("status-msg").textContent = "Entering Bootloader…";
+      await fetch("/api/bootloader", { method: "POST" });
+    }
+
+    async function pollLoop() {
+      await fetchStatus();
+      setTimeout(pollLoop, 1500);
+    }
+    pollLoop();
+  </script>
+</body>
+</html>

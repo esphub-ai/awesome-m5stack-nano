@@ -1,0 +1,3 @@
+dependencies:
+  nanoc6_led_app:
+    path: "${EH_PROJECT_DIR}/nanoc6_led_app"
